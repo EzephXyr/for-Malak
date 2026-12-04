@@ -52,8 +52,11 @@ svg{position:absolute;left:50%;bottom:0;height:78vh;max-width:100vw;transform:tr
 .show .big{transform:translate(200px,470px) rotate(var(--a)) scale(var(--sx),var(--sy))}
 .gr{transform:translate(var(--x),590px) scaleY(0);transition:transform 1.6s ease-out var(--t)}
 .show .gr{transform:translate(var(--x),590px) scaleY(1)}
-.pt{transform:scale(0) rotate(-30deg);transition:transform .8s cubic-bezier(.3,1.3,.4,1) calc(var(--d) + var(--n)*.08s)}
-.show .pt{transform:none}
+.pt{opacity:0;transform:scale(.2) rotate(-35deg);transition:opacity .5s ease calc(var(--fd) + var(--n)*.1s),transform 2.2s cubic-bezier(.2,.9,.3,1.15) calc(var(--fd) + .3s + var(--n)*.1s)}
+.pt.tl{transform:rotate(28deg) scale(.75);transform-origin:0 8px}
+.pt.tr{transform:rotate(-28deg) scale(.75);transform-origin:0 8px}
+.pt.tf{transform:scale(.8);transform-origin:0 8px}
+.show .pt,.show .pt.tl,.show .pt.tr,.show .pt.tf{opacity:1;transform:none}
 .show #bq{transform-origin:200px 520px;animation:sway 8s ease-in-out 9s infinite}
 @keyframes sway{25%{transform:rotate(.8deg)}75%{transform:rotate(-.8deg)}}
 
@@ -111,21 +114,21 @@ var col={
   blue:'--l:#d6e6ff;--c:#8fb8ff;--d:#4a6fb8'
 };
 function P(d,f){return '<path d="'+d+'" fill="'+f+'" stroke="var(--d)" stroke-opacity=".6" stroke-width=".9" stroke-linejoin="round"/>';}
-function pt(n,x){return '<g class="pt" style="--n:'+n+'">'+x+'</g>';}
+function pt(n,x,c){return '<g class="pt '+(c||'')+'" style="--n:'+n+'">'+x+'</g>';}
 function tulip(){
-  return pt(0,P('M-22-8C-27-30-20-46-12-48C-8-36-4-20 4 8C-12 12-22 6-22-8Z','var(--c)'))+
-    pt(2,P('M22-8C27-30 20-46 12-48C8-36 4-20-4 8C12 12 22 6 22-8Z','var(--c)'))+
-    pt(4,P('M-14 2C-18-22-8-40 0-50C8-40 18-22 14 2C8 10-8 10-14 2Z','var(--l)')+'<path d="M0-42V2" stroke="var(--d)" stroke-opacity=".3" stroke-width="1"/>');
+  return pt(0,P('M-22-8C-27-30-20-46-12-48C-8-36-4-20 4 8C-12 12-22 6-22-8Z','var(--c)'),'tl')+
+    pt(1,P('M22-8C27-30 20-46 12-48C8-36 4-20-4 8C12 12 22 6 22-8Z','var(--c)'),'tr')+
+    pt(2,P('M-14 2C-18-22-8-40 0-50C8-40 18-22 14 2C8 10-8 10-14 2Z','var(--l)')+'<path d="M0-42V2" stroke="var(--d)" stroke-opacity=".3" stroke-width="1"/>','tf');
 }
 function daisy(){
   var o='',i;
-  for(i=0;i<14;i++)o+='<g transform="rotate('+(i*360/14)+')"><ellipse class="pt" style="--n:'+i+'" cy="-22" rx="5.5" ry="15" fill="var(--c)" stroke="var(--d)" stroke-opacity=".5" stroke-width=".7"/></g>';
-  return o+pt(14,'<circle r="8" fill="#f5c542" stroke="#b8861f" stroke-width="1"/><circle cx="-2" cy="-2" r="1.2" fill="#b8861f"/><circle cx="2.5" cy="1" r="1.2" fill="#b8861f"/><circle cx="-1" cy="3" r="1.2" fill="#b8861f"/>');
+  for(i=0;i<12;i++)o+='<g transform="rotate('+(i*360/12)+')"><ellipse class="pt" style="--n:'+i+'" cy="-22" rx="5.5" ry="15" fill="var(--c)" stroke="var(--d)" stroke-opacity=".5" stroke-width=".7"/></g>';
+  return o+pt(12,'<circle r="8" fill="#f5c542" stroke="#b8861f" stroke-width="1"/><circle cx="-2" cy="-2" r="1.2" fill="#b8861f"/><circle cx="2.5" cy="1" r="1.2" fill="#b8861f"/><circle cx="-1" cy="3" r="1.2" fill="#b8861f"/>');
 }
 function blossom(){
   var o='',i;
-  for(i=0;i<5;i++)o+='<g transform="rotate('+(i*72)+')"><path class="pt" style="--n:'+(i*2)+'" d="M0 0C-14-6-16-26-6-30C-3-31 0-28 0-26C0-28 3-31 6-30C16-26 14-6 0 0Z" fill="var(--l)" stroke="var(--d)" stroke-opacity=".6" stroke-width=".8"/></g>';
-  return o+pt(10,'<circle r="3.5" fill="#f5c542"/><path d="M0 0L-9-9M0 0L9-9M0 0L-12 0M0 0L12 0M0 0L0 11" stroke="#d17a55" stroke-width=".8"/>');
+  for(i=0;i<5;i++)o+='<g transform="rotate('+(i*72)+')"><path class="pt" style="--n:'+i+'" d="M0 0C-14-6-16-26-6-30C-3-31 0-28 0-26C0-28 3-31 6-30C16-26 14-6 0 0Z" fill="var(--l)" stroke="var(--d)" stroke-opacity=".6" stroke-width=".8"/></g>';
+  return o+pt(5,'<circle r="3.5" fill="#f5c542"/><path d="M0 0L-9-9M0 0L9-9M0 0L-12 0M0 0L12 0M0 0L0 11" stroke="#d17a55" stroke-width=".8"/>');
 }
 function forget(){
   var o='',i;
@@ -143,10 +146,10 @@ var F=[
 ];
 var OFF=[0,-24,24,-13,13,-44,44,-18,18,-6,-34,34,6,-50,50],st='',fl='',i,f,d,k,wx;
 for(i=0;i<F.length;i++){
-  f=F[i];d=(3.2+i*.25).toFixed(2);
+  f=F[i];d=(3+i*.2).toFixed(2);
   k=OFF[i];wx=200+k*.25;
   st+='<path class="stem" pathLength="1" style="--j:'+i+'" d="M'+(200+k*.7)+' 580Q'+(200+k*.45)+' 525 '+wx+' 470Q'+wx+' 405 '+f[2]+' '+f[3]+'"/>';
-  fl+='<g style="transform:translate('+f[2]+'px,'+f[3]+'px) rotate('+f[5]+'deg) scale('+f[4]+');--d:'+d+'s;'+col[f[1]||'white']+'">'+FN[f[0]]()+'</g>';
+  fl+='<g style="transform:translate('+f[2]+'px,'+f[3]+'px) rotate('+f[5]+'deg) scale('+f[4]+');--fd:'+d+'s;'+col[f[1]||'white']+'">'+FN[f[0]]()+'</g>';
 }
 document.getElementById('stems').innerHTML=st;
 document.getElementById('fls').innerHTML=fl;
@@ -185,7 +188,7 @@ document.getElementById('go').addEventListener('click',function(){
   document.getElementById('intro').classList.add('gone');
   document.body.classList.add('show');
   var e=document.getElementById('msg'),t='I couldn’t send real flowers, so I built you some. It’s the best I could do, but I tried my best, and every bit of it is for you Malak',n=0;
-  setTimeout(function w(){e.classList.add('typing');e.textContent=t.slice(0,++n);if(n<t.length)setTimeout(w,16);},8200);
+  setTimeout(function w(){e.classList.add('typing');e.textContent=t.slice(0,++n);if(n<t.length)setTimeout(w,16);},9500);
 });
 </script>
 </body>
