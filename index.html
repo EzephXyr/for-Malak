@@ -137,17 +137,25 @@ function forget(){
 }
 var FN={t:tulip,d:daisy,b:blossom,f:forget};
 // type, color, x, y, scale, rotation (back to front)
-var F=[
- ['t','yellow',200,140,1.05,0],['t','coral',115,205,1,-14],['t','pink',288,208,1,14],
- ['f','blue',160,195,1.3,0],['f','blue',243,195,1.3,0],
- ['d','white',55,292,.95,-10],['b','blush',346,292,1,10],['b','peach',140,285,1,-8],
- ['d','white',262,282,.95,8],['t','purple',200,238,1,0],['b','blush',95,352,.9,-10],
- ['d','white',305,355,.9,10],['t','coral',200,345,.9,0],['f','blue',28,345,1.3,0],['f','blue',372,345,1.3,0]
-];
-var OFF=[0,-24,24,-13,13,-44,44,-18,18,-6,-34,34,6,-50,50],st='',fl='',i,f,d,k,wx;
+var F=(function(){
+  var seed=7,r=function(){seed=(seed*16807)%2147483647;return seed/2147483647;};
+  var cols={t:['yellow','coral','pink','purple','coral','pink'],b:['blush','peach','blush','white'],d:['white'],f:['blue']};
+  var out=[],row=0,x,y,px,q,kd,sc,n=0;
+  for(y=100;y<=380;y+=46,row++){
+    for(x=30;x<=370;x+=52){
+      px=x+(r()-.5)*14+(row%2?23:0);
+      if(Math.pow((px-200)/166,2)+Math.pow((y-300)/205,2)>1)continue;
+      q=r();kd=q<.3?'b':q<.58?'t':q<.82?'d':'f';
+      sc=kd=='f'?1.2+r()*.2:.9+r()*.15;
+      out.push([kd,cols[kd][n++%cols[kd].length],Math.round(px),y,sc,Math.round((px-200)/178*26+(r()-.5)*10)]);
+    }
+  }
+  return out;
+})();
+var st='',fl='',i,f,d,k,wx;
 for(i=0;i<F.length;i++){
-  f=F[i];d=(3+i*.2).toFixed(2);
-  k=OFF[i];wx=200+k*.25;
+  f=F[i];d=(3+i*.08).toFixed(2);
+  k=(f[2]-200)*.26+((i*7)%9-4)*1.6;wx=200+k*.25;
   st+='<path class="stem" pathLength="1" style="--j:'+i+'" d="M'+(200+k*.7)+' 580Q'+(200+k*.45)+' 525 '+wx+' 470Q'+wx+' 405 '+f[2]+' '+f[3]+'"/>';
   fl+='<g style="transform:translate('+f[2]+'px,'+f[3]+'px) rotate('+f[5]+'deg) scale('+f[4]+');--fd:'+d+'s;'+col[f[1]||'white']+'">'+FN[f[0]]()+'</g>';
 }
@@ -155,10 +163,10 @@ document.getElementById('stems').innerHTML=st;
 document.getElementById('fls').innerHTML=fl;
 
 // small leaves in pairs along each stem, placed from the real curve
-var lv='',ps=document.querySelectorAll('#stems path'),fr=[.5,.66,.82],len,p1,p2,b,s,j,m;
+var lv='',ps=document.querySelectorAll('#stems path'),fr=[.6,.82],len,p1,p2,b,s,j,m;
 for(j=0;j<ps.length;j++){
   len=ps[j].getTotalLength();
-  for(m=0;m<3;m++){
+  for(m=0;m<2;m++){
     p1=ps[j].getPointAtLength(len*fr[m]);p2=ps[j].getPointAtLength(len*fr[m]+1);
     b=Math.atan2(p2.x-p1.x,-(p2.y-p1.y))*180/Math.PI;
     for(s=-1;s<=1;s+=2)lv+='<path class="lf" d="M0 0C8-6 15-17 4-32C-4-17-8-6 0 0Z" fill="url(#gg)" style="--x:'+p1.x.toFixed(1)+'px;--y:'+p1.y.toFixed(1)+'px;--a:'+(b+s*55).toFixed(0)+'deg;--t:'+(2+j*.04+fr[m]*.6).toFixed(2)+'s"/>';
@@ -188,7 +196,7 @@ document.getElementById('go').addEventListener('click',function(){
   document.getElementById('intro').classList.add('gone');
   document.body.classList.add('show');
   var e=document.getElementById('msg'),t='I couldn’t send real flowers, so I built you some. It’s the best I could do, but I tried my best, and every bit of it is for you Malak',n=0;
-  setTimeout(function w(){e.classList.add('typing');e.textContent=t.slice(0,++n);if(n<t.length)setTimeout(w,16);},9500);
+  setTimeout(function w(){e.classList.add('typing');e.textContent=t.slice(0,++n);if(n<t.length)setTimeout(w,16);},10000);
 });
 </script>
 </body>
